@@ -10,10 +10,10 @@ and helps you compare.
 <p align="center">
   <img src="docs/screenshots/1_albums.png" width="200" alt="Albums as folders, with the latest photos peeking out">
   <img src="docs/screenshots/5_camera.png" width="200" alt="The camera with the last photo faded over the preview">
-  <img src="docs/screenshots/3_compare.png" width="200" alt="Comparing the first and latest photo with a slider">
+  <img src="docs/screenshots/7_timelapse.png" width="200" alt="Every photo played as a timelapse, paused on week 9">
 </p>
 <p align="center">
-  <img src="docs/screenshots/2_album.png" width="200" alt="An album's timeline">
+  <img src="docs/screenshots/3_compare.png" width="200" alt="Comparing the first and latest photo with a slider">
   <img src="docs/screenshots/4_viewer.png" width="200" alt="A photo with its date and note">
   <img src="docs/screenshots/6_albums_dark.png" width="200" alt="Albums in dark mode">
 </p>
