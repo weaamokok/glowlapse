@@ -11,11 +11,15 @@ import 'core/core_deps.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final documents = await getApplicationDocumentsDirectory();
+  final cache = await getTemporaryDirectory();
   runApp(
     ProviderScope(
       overrides: [
         CoreDeps.photosDirectory.overrideWithValue(
           Directory(p.join(documents.path, 'photos')),
+        ),
+        CoreDeps.exportsDirectory.overrideWithValue(
+          Directory(p.join(cache.path, 'exports')),
         ),
       ],
       child: const PhotoZoneApp(),

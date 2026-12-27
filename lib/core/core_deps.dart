@@ -16,6 +16,14 @@ abstract final class CoreDeps {
     name: 'photosDirectory',
   );
 
+  /// Where files made to be shared, such as a timelapse video, are written
+  /// until they are shared. `main` points it at the OS cache, which may be
+  /// cleared at any time; that's fine once the file has been shared.
+  static final exportsDirectory = Provider<Directory>(
+    (ref) => Directory('${Directory.systemTemp.path}/exports'),
+    name: 'exportsDirectory',
+  );
+
   static final database = Provider<AppDatabase>((ref) {
     final db = AppDatabase.onDevice();
     ref.onDispose(db.close);

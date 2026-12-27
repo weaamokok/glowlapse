@@ -16,6 +16,8 @@ import 'package:photo_zone_app/features/camera/camera_options.dart';
 import 'package:photo_zone_app/features/camera/camera_session.dart';
 import 'package:photo_zone_app/features/capture/photo_source.dart';
 import 'package:photo_zone_app/features/compare/views/slider_view.dart';
+import 'package:photo_zone_app/features/timelapse/export/video_sharer.dart';
+import 'package:photo_zone_app/features/timelapse/timelapse_deps.dart';
 
 /// Stands in for the camera: each pick returns a freshly drawn image in a
 /// temporary file, like the real picker does.
@@ -78,6 +80,15 @@ class GeneratedCamera implements CameraSession {
   Future<void> dispose() async {}
 }
 
+/// Keeps the video handed to the share sheet; the real sheet would wait
+/// for a person to close it.
+class RecordingSharer implements VideoSharer {
+  File? shared;
+
+  @override
+  Future<void> share(File video, {ui.Rect? origin}) async => shared = video;
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -122,8 +133,10 @@ void main() {
       await waitFor(find.text('Added to the timeline'));
     }
 
+    final sharer = RecordingSharer();
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        TimelapseDeps.sharer.overrideWithValue(sharer),
         CoreDeps.database.overrideWithValue(db),
         CoreDeps.photosDirectory.overrideWithValue(photosDir),
         CaptureDeps.photoSource.overrideWithValue(source),
@@ -208,7 +221,7 @@ void main() {
     // paused photo opens a comparison with the first.
     await tester.tap(find.byTooltip('Play your progress'));
     await tester.pumpAndSettle();
-    expect(find.text('Day 1'), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('^Day 1, ')), findsOneWidget);
     await waitFor(find.text('2 of 2'));
     await shot('09a_timelapse_playing');
     await tester.tap(find.bySemanticsLabel('Pause'));
@@ -226,6 +239,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 of 2'), findsOneWidget, reason: 'still paused where it was');
     await shot('09b_timelapse_paused');
+
+    // Save it as a video with the phone's own encoder, then share it.
+    await tester.tap(find.byTooltip('Save as video'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Making your video'), findsOneWidget);
+    await shot('09c_making_video');
+    for (var i = 0; i < 600 && sharer.shared == null; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+    final video = sharer.shared!;
+    final bytes = video.readAsBytesSync();
+    debugPrint('Timelapse video: ${video.path} (${bytes.length} bytes)');
+    expect(video.path, endsWith('Skin timelapse.mp4'));
+    expect(String.fromCharCodes(bytes.sublist(4, 8)), 'ftyp', reason: 'an MP4');
+    expect(bytes.length, greaterThan(20000));
+    expect(find.text('Making your video'), findsNothing);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 

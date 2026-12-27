@@ -36,14 +36,17 @@ and helps you compare.
   flipbook stamped with how far in it is (Day 5, Week 6, Month 3). Pause,
   scrub, change the speed, cut or fade between photos, and compare the one
   you stopped on with the first.
+- **Save it as a video.** The timelapse becomes an MP4 (1080×1440, as it
+  plays: speed, fades and stamps) and goes to the share sheet, for Photos
+  or any app. Made with the phone's own encoder, in `packages/frame_video`.
 - **Reminder cadence per album:** none, daily, weekly, every two weeks or
   monthly.
 - **Viewer** with zoom, swipe, the photo's album, date and note.
 - **Select, move and delete** in any gallery.
 - Light and dark themes. Everything stays on the device.
 
-Next up: saving the timelapse as a video to share, reminder
-notifications, Arabic and English with right-to-left layout.
+Next up: reminder notifications, Arabic and English with right-to-left
+layout.
 
 ## How it is built
 

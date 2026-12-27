@@ -12,7 +12,9 @@ import '../../core/widgets/option_button.dart';
 import '../../core/widgets/state_message.dart';
 import '../../data/data_deps.dart';
 import '../../domain/domain.dart';
+import 'playback_options.dart';
 import 'progress_stamp.dart';
+import 'widgets/export_sheet.dart';
 import 'timelapse_deps.dart';
 import 'widgets/timelapse_frame.dart';
 
@@ -51,7 +53,7 @@ class TimelapsePage extends ConsumerWidget {
                         child: album == null ? null : AlbumTag(album: album),
                       ),
                     ),
-                    const SizedBox(width: 48),
+                    _ShareButton(scope: scope, name: album?.name ?? 'Progress'),
                   ],
                 ),
               ),
@@ -296,5 +298,54 @@ class _PlayButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Saves the timeline as a video, as it plays now (speed and transition),
+/// and opens the share sheet with it.
+class _ShareButton extends ConsumerWidget {
+  const _ShareButton({required this.scope, required this.name});
+
+  final PhotoScope scope;
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final photos = ref.watch(DataDeps.photos(scope)).value;
+    final canShare = photos != null && photos.length >= 2;
+    return IconButton(
+      icon: Icon(
+        Theme.of(context).platform == TargetPlatform.iOS
+            ? Icons.ios_share
+            : Icons.share_outlined,
+      ),
+      tooltip: 'Save as video',
+      onPressed: canShare ? () => _share(context, ref, photos) : null,
+    );
+  }
+
+  Future<void> _share(
+    BuildContext context,
+    WidgetRef ref,
+    List<ProgressPhoto> photos,
+  ) async {
+    ref.read(TimelapseDeps.player(scope).notifier).pause();
+    final settings = ref.read(TimelapseDeps.player(scope));
+    final box = context.findRenderObject()! as RenderBox;
+    final origin = box.localToGlobal(Offset.zero) & box.size;
+    final sharer = ref.read(TimelapseDeps.sharer);
+
+    final video = await makeTimelapseVideo(
+      context,
+      scope: scope,
+      timeline: Timeline.oldestFirst(photos),
+      name: name,
+      speed: settings.speed,
+      transition: MediaQuery.disableAnimationsOf(context)
+          ? FrameTransition.cut
+          : settings.transition,
+    );
+    if (video == null) return;
+    await sharer.share(video, origin: origin);
   }
 }
