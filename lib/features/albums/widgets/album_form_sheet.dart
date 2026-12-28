@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/core_deps.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/zone_button.dart';
 import '../../../domain/domain.dart';
@@ -93,22 +94,24 @@ class _AlbumFormSheetState extends ConsumerState<AlbumFormSheet> {
                   ),
               ],
             ),
-            const SizedBox(height: 20),
-            Text('Remind me to take the next photo',
-                style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final cadence in ReminderCadence.values)
-                  ChoiceChip(
-                    label: Text(cadence.label),
-                    selected: form.reminder == cadence,
-                    onSelected: (_) => controller.selectReminder(cadence),
-                  ),
-              ],
-            ),
+            if (ref.watch(CoreDeps.features).reminders) ...[
+              const SizedBox(height: 20),
+              Text('Remind me to take the next photo',
+                  style: theme.textTheme.labelLarge),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final cadence in ReminderCadence.values)
+                    ChoiceChip(
+                      label: Text(cadence.label),
+                      selected: form.reminder == cadence,
+                      onSelected: (_) => controller.selectReminder(cadence),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 28),
             ZoneButton(
               label: editing ? 'Save' : 'Create album',

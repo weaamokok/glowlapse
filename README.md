@@ -4,8 +4,8 @@ Progress photos get lost in the camera roll, between screenshots and
 everything else, so you can never line them up and see how far you have come.
 
 Glowlapse keeps each progress in its own album (skin, gym, a balcony
-garden, a renovation) as a timeline, reminds you when the next photo is due,
-and helps you compare.
+garden, a renovation) as a timeline, lines each new photo up against the
+last one, and helps you compare.
 
 <p align="center">
   <img src="docs/screenshots/1_albums.png" width="200" alt="Albums as folders, with the latest photos peeking out">
@@ -21,7 +21,7 @@ and helps you compare.
 ## What it does today
 
 - **Albums as timelines.** Each album is a folder with a color, a photo count,
-  the date it started and when the next photo is due.
+  and the date it started.
 - **A camera that lines you up.** The in-app camera fades the album's last
   photo over the preview (with a slider for how strongly), so each photo
   matches the pose, angle and distance of the one before. It adds a
@@ -39,14 +39,13 @@ and helps you compare.
 - **Save it as a video.** The timelapse becomes an MP4 (1080×1440, as it
   plays: speed, fades and stamps) and goes to the share sheet, for Photos
   or any app. Made with the phone's own encoder, in `packages/frame_video`.
-- **Reminder cadence per album:** none, daily, weekly, every two weeks or
-  monthly.
 - **Viewer** with zoom, swipe, the photo's album, date and note.
 - **Select, move and delete** in any gallery.
 - Light and dark themes. Everything stays on the device.
 
-Next up: reminder notifications, Arabic and English with right-to-left
-layout.
+Next up: reminder notifications (the per-album cadence is built and hidden
+until they ship, behind `Features.reminders`), Arabic and English with
+right-to-left layout. The 1.0 checklist is in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## How it is built
 

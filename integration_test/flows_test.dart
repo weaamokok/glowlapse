@@ -10,6 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:glowlapse/app/app.dart';
 import 'package:glowlapse/core/core_deps.dart';
 import 'package:glowlapse/core/database/app_database.dart';
+import 'package:glowlapse/core/features.dart';
 import 'package:glowlapse/features/capture/capture_deps.dart';
 import 'package:glowlapse/features/camera/camera_deps.dart';
 import 'package:glowlapse/features/camera/camera_options.dart';
@@ -143,6 +144,8 @@ void main() {
         TimelapseDeps.sharer.overrideWithValue(sharer),
         CoreDeps.database.overrideWithValue(db),
         CoreDeps.photosDirectory.overrideWithValue(photosDir),
+        // Off in 1.0, but kept working for when notifications ship.
+        CoreDeps.features.overrideWithValue(const Features(reminders: true)),
         CaptureDeps.photoSource.overrideWithValue(source),
         CameraDeps.session.overrideWith((ref) => GeneratedCamera(source)),
       ],

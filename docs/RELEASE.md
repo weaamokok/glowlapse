@@ -16,16 +16,32 @@ and the timelapse with video export. Everything stays on the phone.
 ## Blockers
 
 - [x] Bundle id without an underscore (iOS refuses `com.photo_zone`).
-- [ ] Android release signing: an upload key, kept out of the repo.
-- [ ] Remove the leftover `ios/Runner/GoogleService-Info.plist`.
+- [ ] Android release signing. The build already uses an upload key when
+  `android/key.properties` exists (it is ignored by git):
+  1. Make the key, once, outside the repo:
+     `keytool -genkey -v -keystore ~/keys/glowlapse-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+  2. Write `android/key.properties`:
+     ```
+     storePassword=<the store password>
+     keyPassword=<the key password>
+     keyAlias=upload
+     storeFile=/Users/<you>/keys/glowlapse-upload.jks
+     ```
+  3. Keep the `.jks` file and both passwords in a password manager. With
+     Play App Signing (the default) Google holds the app's signing key, so
+     a lost upload key can be reset through Play support, slowly.
+- [ ] App icon: the Android launcher icons are the old Photo Zone ones.
+- [x] Remove the leftover Firebase config files (they were never tracked
+  after the first commits, but old commits hold them: delete the old
+  Firebase project too).
 - [ ] Check the share sheet's **Save Video** on a real iPhone; add
   `NSPhotoLibraryAddUsageDescription` if it asks.
-- [ ] Reminders are offered in the album sheet (and the README) but never
-  sent: build them or hide the option for 1.0.
+- [x] Reminders are hidden for 1.0 (`Features.reminders` is off) until
+  notifications send them.
 
 ## App
 
-- [ ] Icon and launch screen.
+- [ ] Launch screen.
 - [ ] Back up / restore: Android's automatic backup stops at 25 MB, so
   photos are not saved there. An export to the user's own Drive or Files.
 - [ ] A one- or two-screen first run: what it does, then camera access.

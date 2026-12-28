@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'database/app_database.dart';
+import 'features.dart';
 import 'storage/photo_file_store.dart';
 import 'storage/photo_shrinker.dart';
 
@@ -44,6 +45,11 @@ abstract final class CoreDeps {
       shrinker: ref.watch(photoShrinker),
     ),
     name: 'photoFileStore',
+  );
+
+  static final features = Provider<Features>(
+    (ref) => const Features(),
+    name: 'features',
   );
 
   /// The current time; tests pin it.

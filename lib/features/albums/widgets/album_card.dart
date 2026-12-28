@@ -28,7 +28,8 @@ class AlbumCard extends ConsumerWidget {
     // The inside of a folder is a shade darker than its front.
     final inside = Color.lerp(color, FolderColors.ink, .12)!;
     final now = ref.watch(CoreDeps.clock)();
-    final due = summary.nextPhotoDue;
+    final due =
+        ref.watch(CoreDeps.features).reminders ? summary.nextPhotoDue : null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
 
     return Semantics(
@@ -83,7 +84,7 @@ class AlbumCard extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: _FolderBack.tabHeight + _peek),
                 child: _FrontFlap(
                   color: color,
-                  child: _Timeline(summary: summary, now: now),
+                  child: _Timeline(summary: summary, due: due, now: now),
                 ),
               ),
             ],
@@ -269,16 +270,17 @@ class _FlapShape extends CustomClipper<Path> {
 }
 
 class _Timeline extends StatelessWidget {
-  const _Timeline({required this.summary, required this.now});
+  const _Timeline({required this.summary, required this.due, required this.now});
 
   final AlbumSummary summary;
+  final DateTime? due;
   final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final first = summary.firstPhoto;
-    final due = summary.nextPhotoDue;
+    final due = this.due;
 
     return DefaultTextStyle.merge(
       style: const TextStyle(color: FolderColors.ink),
