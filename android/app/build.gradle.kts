@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.photo_zone"
+    namespace = "com.glowlapse"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.photo_zone"
+        applicationId = "com.glowlapse"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

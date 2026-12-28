@@ -195,7 +195,7 @@ class _SelectionBar extends ConsumerWidget implements PreferredSizeWidget {
               title: count == 1
                   ? 'Delete this photo?'
                   : 'Delete $count photos?',
-              message: 'They will be removed from Photo Zone for good.',
+              message: 'They will be removed from Glowlapse for good.',
               confirmLabel: 'Delete',
             );
             if (!confirmed) return;

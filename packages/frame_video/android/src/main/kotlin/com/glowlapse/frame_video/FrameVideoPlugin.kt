@@ -1,4 +1,4 @@
-package com.photozone.frame_video
+package com.glowlapse.frame_video
 
 import android.media.Image
 import android.media.MediaCodec

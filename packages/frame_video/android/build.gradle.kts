@@ -1,4 +1,4 @@
-group = "com.photozone.frame_video"
+group = "com.glowlapse.frame_video"
 version = "1.0-SNAPSHOT"
 
 buildscript {
@@ -26,7 +26,7 @@ plugins {
 }
 
 android {
-    namespace = "com.photozone.frame_video"
+    namespace = "com.glowlapse.frame_video"
 
     compileSdk = 36
 

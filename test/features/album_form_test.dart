@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/data/data_deps.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/albums/album_form_controller.dart';
-import 'package:photo_zone_app/features/albums/albums_deps.dart';
+import 'package:glowlapse/data/data_deps.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/albums/album_form_controller.dart';
+import 'package:glowlapse/features/albums/albums_deps.dart';
 
 import '../support/test_env.dart';
 

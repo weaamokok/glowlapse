@@ -1,9 +1,9 @@
-# Photo Zone
+# Glowlapse
 
 Progress photos get lost in the camera roll, between screenshots and
 everything else, so you can never line them up and see how far you have come.
 
-Photo Zone keeps each progress in its own album (skin, gym, a balcony
+Glowlapse keeps each progress in its own album (skin, gym, a balcony
 garden, a renovation) as a timeline, reminds you when the next photo is due,
 and helps you compare.
 

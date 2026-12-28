@@ -169,7 +169,7 @@ class _Shutter extends StatelessWidget {
 String _captureErrorMessage(Exception error) {
   final text = error.toString().toLowerCase();
   if (text.contains('denied')) {
-    return 'Photo Zone needs access to your camera and photos. '
+    return 'Glowlapse needs access to your camera and photos. '
         'You can allow it in Settings.';
   }
   return "Couldn't save that photo. Please try again.";

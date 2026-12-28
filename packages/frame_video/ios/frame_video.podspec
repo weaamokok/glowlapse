@@ -2,9 +2,9 @@ Pod::Spec.new do |s|
   s.name             = 'frame_video'
   s.version          = '0.1.0'
   s.summary          = 'Writes RGBA frames into an H.264 MP4.'
-  s.homepage         = 'https://github.com/weaamokok/photo_zone'
+  s.homepage         = 'https://github.com/weaamokok/glowlapse'
   s.license          = { :type => 'Proprietary' }
-  s.author           = 'Photo Zone'
+  s.author           = 'Glowlapse'
   s.source           = { :path => '.' }
   s.source_files     = 'frame_video/Sources/frame_video/**/*.swift'
   s.dependency 'Flutter'

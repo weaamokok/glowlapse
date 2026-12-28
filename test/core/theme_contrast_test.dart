@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/core/theme/app_theme.dart';
-import 'package:photo_zone_app/domain/domain.dart';
+import 'package:glowlapse/core/theme/app_theme.dart';
+import 'package:glowlapse/domain/domain.dart';
 
 /// WCAG contrast between two opaque colors.
 double contrast(Color a, Color b) {

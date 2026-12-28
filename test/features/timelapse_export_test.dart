@@ -5,11 +5,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frame_video/frame_video.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/timelapse/export/frame_renderer.dart';
-import 'package:photo_zone_app/features/timelapse/export/timelapse_exporter.dart';
-import 'package:photo_zone_app/features/timelapse/export/video_script.dart';
-import 'package:photo_zone_app/features/timelapse/playback_options.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/timelapse/export/frame_renderer.dart';
+import 'package:glowlapse/features/timelapse/export/timelapse_exporter.dart';
+import 'package:glowlapse/features/timelapse/export/video_script.dart';
+import 'package:glowlapse/features/timelapse/playback_options.dart';
 
 class RecordingWriter implements FrameVideoWriter {
   String? path;

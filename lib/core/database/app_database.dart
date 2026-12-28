@@ -12,7 +12,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The database file in the app's support directory.
   factory AppDatabase.onDevice() =>
-      AppDatabase(driftDatabase(name: 'photo_zone'));
+      AppDatabase(driftDatabase(name: 'glowlapse'));
 
   @override
   int get schemaVersion => 1;

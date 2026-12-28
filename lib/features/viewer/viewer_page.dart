@@ -102,7 +102,7 @@ class _PhotoPagerState extends ConsumerState<_PhotoPager> {
     final confirmed = await confirmDestructive(
       context,
       title: 'Delete this photo?',
-      message: 'It will be removed from Photo Zone for good.',
+      message: 'It will be removed from Glowlapse for good.',
       confirmLabel: 'Delete',
     );
     if (!confirmed) return;

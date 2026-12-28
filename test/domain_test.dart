@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/core/format/dates.dart';
-import 'package:photo_zone_app/domain/domain.dart';
+import 'package:glowlapse/core/format/dates.dart';
+import 'package:glowlapse/domain/domain.dart';
 
 void main() {
   group('PhotoScope', () {

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/app/app_routes.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/compare/compare_controller.dart';
-import 'package:photo_zone_app/features/compare/compare_deps.dart';
-import 'package:photo_zone_app/features/compare/compare_mode.dart';
-import 'package:photo_zone_app/features/compare/compare_pair.dart';
-import 'package:photo_zone_app/features/compare/views/slider_view.dart';
+import 'package:glowlapse/app/app_routes.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/compare/compare_controller.dart';
+import 'package:glowlapse/features/compare/compare_deps.dart';
+import 'package:glowlapse/features/compare/compare_mode.dart';
+import 'package:glowlapse/features/compare/compare_pair.dart';
+import 'package:glowlapse/features/compare/views/slider_view.dart';
 
 import '../support/test_env.dart';
 

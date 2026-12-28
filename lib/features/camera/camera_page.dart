@@ -334,7 +334,7 @@ class _Unavailable extends ConsumerWidget {
       icon: EneftyIcons.camera_slash_outline,
       message: switch (problem) {
         CameraProblem.accessDenied =>
-          'Photo Zone needs camera access to line up your photos. '
+          'Glowlapse needs camera access to line up your photos. '
               'You can allow it in Settings.',
         CameraProblem.noCamera => "This device doesn't have a camera.",
         CameraProblem.failed => "The camera couldn't start.",

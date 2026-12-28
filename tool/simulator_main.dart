@@ -9,12 +9,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:photo_zone_app/app/app.dart';
-import 'package:photo_zone_app/core/core_deps.dart';
-import 'package:photo_zone_app/features/camera/camera_deps.dart';
-import 'package:photo_zone_app/features/camera/camera_options.dart';
-import 'package:photo_zone_app/features/camera/camera_session.dart';
-import 'package:photo_zone_app/features/camera/shot_controller.dart';
+import 'package:glowlapse/app/app.dart';
+import 'package:glowlapse/core/core_deps.dart';
+import 'package:glowlapse/features/camera/camera_deps.dart';
+import 'package:glowlapse/features/camera/camera_options.dart';
+import 'package:glowlapse/features/camera/camera_session.dart';
+import 'package:glowlapse/features/camera/shot_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +32,7 @@ Future<void> main() async {
         CameraDeps.session.overrideWith((ref) => PretendCamera(shots)),
       ],
       observers: const [_ShotLog()],
-      child: const PhotoZoneApp(),
+      child: const GlowlapseApp(),
     ),
   );
 }

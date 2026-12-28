@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/app/app.dart';
-import 'package:photo_zone_app/data/data_deps.dart';
+import 'package:glowlapse/app/app.dart';
+import 'package:glowlapse/data/data_deps.dart';
 
 import 'support/test_env.dart';
 
@@ -27,7 +27,7 @@ void main() {
     final env = await tester.runAsync(TestEnv.create);
 
     await tester.pumpWidget(
-      ProviderScope(overrides: env!.overrides, child: const PhotoZoneApp()),
+      ProviderScope(overrides: env!.overrides, child: const GlowlapseApp()),
     );
     await settleData(tester);
 
@@ -48,7 +48,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const PhotoZoneApp(),
+        child: const GlowlapseApp(),
       ),
     );
     await settleData(tester);

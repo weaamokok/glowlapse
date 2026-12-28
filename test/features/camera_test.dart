@@ -4,12 +4,12 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/data/data_deps.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/camera/camera_deps.dart';
-import 'package:photo_zone_app/features/camera/camera_options.dart';
-import 'package:photo_zone_app/features/camera/camera_session.dart';
-import 'package:photo_zone_app/features/camera/shot_controller.dart';
+import 'package:glowlapse/data/data_deps.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/camera/camera_deps.dart';
+import 'package:glowlapse/features/camera/camera_options.dart';
+import 'package:glowlapse/features/camera/camera_session.dart';
+import 'package:glowlapse/features/camera/shot_controller.dart';
 
 import '../support/test_env.dart';
 

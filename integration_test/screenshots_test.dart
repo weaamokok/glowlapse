@@ -13,15 +13,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:photo_zone_app/app/app.dart';
-import 'package:photo_zone_app/core/core_deps.dart';
-import 'package:photo_zone_app/core/database/app_database.dart';
-import 'package:photo_zone_app/data/data_deps.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/camera/camera_deps.dart';
-import 'package:photo_zone_app/features/camera/camera_options.dart';
-import 'package:photo_zone_app/features/camera/camera_session.dart';
-import 'package:photo_zone_app/features/compare/views/slider_view.dart';
+import 'package:glowlapse/app/app.dart';
+import 'package:glowlapse/core/core_deps.dart';
+import 'package:glowlapse/core/database/app_database.dart';
+import 'package:glowlapse/data/data_deps.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/camera/camera_deps.dart';
+import 'package:glowlapse/features/camera/camera_options.dart';
+import 'package:glowlapse/features/camera/camera_session.dart';
+import 'package:glowlapse/features/compare/views/slider_view.dart';
 
 /// What a seeded album shows, drawn at a point of its progress (0 to 1).
 enum Subject { plant, sourdough, hair }
@@ -235,7 +235,7 @@ void main() {
 
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
-      child: const PhotoZoneApp(),
+      child: const GlowlapseApp(),
     ));
     await tester.pumpAndSettle();
     await shot('1_albums');

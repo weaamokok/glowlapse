@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
 import 'app_deps.dart';
 
-class PhotoZoneApp extends ConsumerWidget {
-  const PhotoZoneApp({super.key});
+class GlowlapseApp extends ConsumerWidget {
+  const GlowlapseApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Photo Zone',
+      title: 'Glowlapse',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

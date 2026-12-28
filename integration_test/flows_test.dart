@@ -7,17 +7,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:photo_zone_app/app/app.dart';
-import 'package:photo_zone_app/core/core_deps.dart';
-import 'package:photo_zone_app/core/database/app_database.dart';
-import 'package:photo_zone_app/features/capture/capture_deps.dart';
-import 'package:photo_zone_app/features/camera/camera_deps.dart';
-import 'package:photo_zone_app/features/camera/camera_options.dart';
-import 'package:photo_zone_app/features/camera/camera_session.dart';
-import 'package:photo_zone_app/features/capture/photo_source.dart';
-import 'package:photo_zone_app/features/compare/views/slider_view.dart';
-import 'package:photo_zone_app/features/timelapse/export/video_sharer.dart';
-import 'package:photo_zone_app/features/timelapse/timelapse_deps.dart';
+import 'package:glowlapse/app/app.dart';
+import 'package:glowlapse/core/core_deps.dart';
+import 'package:glowlapse/core/database/app_database.dart';
+import 'package:glowlapse/features/capture/capture_deps.dart';
+import 'package:glowlapse/features/camera/camera_deps.dart';
+import 'package:glowlapse/features/camera/camera_options.dart';
+import 'package:glowlapse/features/camera/camera_session.dart';
+import 'package:glowlapse/features/capture/photo_source.dart';
+import 'package:glowlapse/features/compare/views/slider_view.dart';
+import 'package:glowlapse/features/timelapse/export/video_sharer.dart';
+import 'package:glowlapse/features/timelapse/timelapse_deps.dart';
 
 /// Stands in for the camera: each pick returns a freshly drawn image in a
 /// temporary file, like the real picker does.
@@ -146,7 +146,7 @@ void main() {
         CaptureDeps.photoSource.overrideWithValue(source),
         CameraDeps.session.overrideWith((ref) => GeneratedCamera(source)),
       ],
-      child: const PhotoZoneApp(),
+      child: const GlowlapseApp(),
     ));
     await tester.pumpAndSettle();
     await shot('01_empty');

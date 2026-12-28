@@ -1,10 +1,10 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/timelapse/playback_options.dart';
-import 'package:photo_zone_app/features/timelapse/progress_stamp.dart';
-import 'package:photo_zone_app/features/timelapse/timelapse_deps.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/timelapse/playback_options.dart';
+import 'package:glowlapse/features/timelapse/progress_stamp.dart';
+import 'package:glowlapse/features/timelapse/timelapse_deps.dart';
 
 void main() {
   group('progress stamp', () {

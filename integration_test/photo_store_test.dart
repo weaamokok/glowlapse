@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:photo_zone_app/core/storage/photo_file_store.dart';
-import 'package:photo_zone_app/core/storage/photo_shrinker.dart';
+import 'package:glowlapse/core/storage/photo_file_store.dart';
+import 'package:glowlapse/core/storage/photo_shrinker.dart';
 
 /// The shrinker runs on the phone's own decoder, so it is checked here
 /// rather than in unit tests.

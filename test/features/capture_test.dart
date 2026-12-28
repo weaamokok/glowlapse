@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:photo_zone_app/data/data_deps.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/capture/capture_deps.dart';
-import 'package:photo_zone_app/features/capture/photo_source.dart';
+import 'package:glowlapse/data/data_deps.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/capture/capture_deps.dart';
+import 'package:glowlapse/features/capture/photo_source.dart';
 
 import '../support/test_env.dart';
 

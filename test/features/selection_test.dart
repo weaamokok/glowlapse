@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/domain/domain.dart';
-import 'package:photo_zone_app/features/gallery/gallery_deps.dart';
+import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/gallery/gallery_deps.dart';
 
 void main() {
   late ProviderContainer container;

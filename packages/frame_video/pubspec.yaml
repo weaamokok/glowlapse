@@ -18,7 +18,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.photozone.frame_video
+        package: com.glowlapse.frame_video
         pluginClass: FrameVideoPlugin
       ios:
         pluginClass: FrameVideoPlugin

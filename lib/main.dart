@@ -22,7 +22,7 @@ Future<void> main() async {
           Directory(p.join(cache.path, 'exports')),
         ),
       ],
-      child: const PhotoZoneApp(),
+      child: const GlowlapseApp(),
     ),
   );
 }

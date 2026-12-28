@@ -5,8 +5,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_zone_app/core/core_deps.dart';
-import 'package:photo_zone_app/core/database/app_database.dart';
+import 'package:glowlapse/core/core_deps.dart';
+import 'package:glowlapse/core/database/app_database.dart';
 
 /// A fixed "now" so tests never depend on the wall clock.
 final testNow = DateTime(2026, 12, 1, 9);
@@ -23,7 +23,7 @@ class TestEnv {
 
   static Future<TestEnv> create() async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-    final tempDir = await Directory.systemTemp.createTemp('photo_zone_test');
+    final tempDir = await Directory.systemTemp.createTemp('glowlapse_test');
     final env = TestEnv._(
       AppDatabase(NativeDatabase.memory()),
       Directory('${tempDir.path}/photos'),

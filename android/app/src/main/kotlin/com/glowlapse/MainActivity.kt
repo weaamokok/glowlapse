@@ -1,4 +1,4 @@
-package com.photo_zone
+package com.glowlapse
 
 import io.flutter.embedding.android.FlutterActivity
 
