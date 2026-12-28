@@ -39,6 +39,7 @@ class TestEnv {
   List<Override> get overrides => [
         CoreDeps.database.overrideWithValue(db),
         CoreDeps.photosDirectory.overrideWithValue(photosDir),
+        CoreDeps.photoShrinker.overrideWithValue(null),
         CoreDeps.clock.overrideWithValue(() => now),
       ];
 

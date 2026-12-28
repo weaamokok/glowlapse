@@ -17,14 +17,11 @@ enum CaptureSource {
 }
 
 /// Gets an image file from the device. The file may be temporary; the
-/// repository copies it into app storage.
+/// repository shrinks a copy of it into app storage.
 class PhotoSource {
   PhotoSource(this._picker);
 
   final ImagePicker _picker;
-
-  /// Large enough to compare details, small enough to keep the store lean.
-  static const _maxDimension = 2400.0;
 
   Future<File?> pick(CaptureSource source) async {
     final image = await _picker.pickImage(
@@ -32,9 +29,6 @@ class PhotoSource {
         CaptureSource.camera => ImageSource.camera,
         CaptureSource.library => ImageSource.gallery,
       },
-      maxWidth: _maxDimension,
-      maxHeight: _maxDimension,
-      imageQuality: 90,
       requestFullMetadata: false,
     );
     return image == null ? null : File(image.path);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'database/app_database.dart';
 import 'storage/photo_file_store.dart';
+import 'storage/photo_shrinker.dart';
 
 /// App-wide infrastructure. Tests override any of these.
 abstract final class CoreDeps {
@@ -30,8 +31,18 @@ abstract final class CoreDeps {
     return db;
   }, name: 'database');
 
+  /// Shrinks every photo as it is stored. Unit tests, which have no phone
+  /// decoder, override it with null to keep photos as they are.
+  static final photoShrinker = Provider<PhotoShrinker?>(
+    (ref) => const PhotoShrinker(),
+    name: 'photoShrinker',
+  );
+
   static final photoFileStore = Provider<PhotoFileStore>(
-    (ref) => PhotoFileStore(root: ref.watch(photosDirectory)),
+    (ref) => PhotoFileStore(
+      root: ref.watch(photosDirectory),
+      shrinker: ref.watch(photoShrinker),
+    ),
     name: 'photoFileStore',
   );
 

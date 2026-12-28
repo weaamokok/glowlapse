@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/feedback/haptic.dart';
 import '../../../domain/domain.dart';
 import '../export/export_controller.dart';
 import '../playback_options.dart';
@@ -72,7 +73,10 @@ class _ExportSheetState extends ConsumerState<_ExportSheet> {
     final provider = TimelapseDeps.export(widget.scope);
     final phase = ref.watch(provider);
     ref.listen(provider, (_, next) {
-      if (next case ExportReady(:final video)) Navigator.of(context).pop(video);
+      if (next case ExportReady(:final video)) {
+        Haptic.done.play();
+        Navigator.of(context).pop(video);
+      }
     });
 
     final text = Theme.of(context).textTheme;

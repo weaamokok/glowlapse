@@ -5,6 +5,7 @@ import '../../../core/core_deps.dart';
 import '../../../core/format/dates.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/photo_image.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../data/data_deps.dart';
 import '../../../domain/domain.dart';
 
@@ -38,7 +39,7 @@ class AlbumCard extends ConsumerWidget {
         if (due != null) _dueLabel(due, now),
       ].join(', '),
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 5),

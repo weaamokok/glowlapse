@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/widgets/photo_image.dart';
+import '../../../core/widgets/pressable.dart';
 import '../../../data/data_deps.dart';
 import '../../../domain/domain.dart';
 
@@ -31,7 +32,7 @@ class PhotoTile extends ConsumerWidget {
       selected: selected,
       label: 'Photo from ${formatDay(photo.takenAt)}',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
         onTap: onTap,
         onLongPress: onLongPress,
         child: Stack(

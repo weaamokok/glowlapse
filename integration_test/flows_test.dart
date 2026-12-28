@@ -108,6 +108,10 @@ void main() {
     }
 
     Future<void> tapText(String text) async {
+      // At large text sizes a button can be below the fold, as it would be
+      // for a person, who'd scroll to it.
+      await tester.ensureVisible(find.text(text).last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text(text).last);
       await tester.pumpAndSettle();
     }
@@ -176,6 +180,8 @@ void main() {
     await openSource('Choose from library');
     await waitFor(find.text('File this photo'));
     expect(find.text('File this photo'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Skin'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Skin'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Week 3, less redness');

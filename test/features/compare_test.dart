@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photo_zone_app/app/app_routes.dart';
@@ -6,6 +7,9 @@ import 'package:photo_zone_app/features/compare/compare_controller.dart';
 import 'package:photo_zone_app/features/compare/compare_deps.dart';
 import 'package:photo_zone_app/features/compare/compare_mode.dart';
 import 'package:photo_zone_app/features/compare/compare_pair.dart';
+import 'package:photo_zone_app/features/compare/views/slider_view.dart';
+
+import '../support/test_env.dart';
 
 ProgressPhoto photo(int id, int day) => ProgressPhoto(
       id: id,
@@ -108,5 +112,41 @@ void main() {
       AppRoutes.compare(PhotoScope.all, beforeId: 1, afterId: 2),
       '/compare/all?before=1&after=2',
     );
+  });
+
+  group('slider', () {
+    Future<String> splitAfterTap(
+      WidgetTester tester,
+      TextDirection direction,
+    ) async {
+      final env = (await tester.runAsync(TestEnv.create))!;
+      final pair = ComparePair.resolve(photos)!;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: env.overrides,
+          child: Directionality(
+            textDirection: direction,
+            child: SliderView(pair: pair),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(AspectRatio));
+      // A tap a tenth of the way in from the right edge.
+      await tester.tapAt(Offset(box.left + box.width * .9, box.center.dy));
+      await tester.pump();
+      return tester
+          .getSemantics(find.bySemanticsLabel(RegExp('^Before and after')))
+          .getSemanticsData()
+          .value;
+    }
+
+    testWidgets('shows the before photo from the left', (tester) async {
+      expect(await splitAfterTap(tester, TextDirection.ltr), '90% before');
+    });
+
+    testWidgets('shows the before photo from the right in right-to-left',
+        (tester) async {
+      expect(await splitAfterTap(tester, TextDirection.rtl), '10% before');
+    });
   });
 }

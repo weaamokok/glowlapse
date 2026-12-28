@@ -25,6 +25,7 @@ dependencies:
   share_plus: ^13.3.1
   frame_video:
     path: packages/frame_video
+  flutter_image_compress: ^2.5.1
 
 dev_dependencies:
   flutter_test:

@@ -82,10 +82,8 @@ class _AlbumFormSheetState extends ConsumerState<AlbumFormSheet> {
             ),
             const SizedBox(height: 16),
             Text('Folder color', style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Wrap(
-              spacing: 12,
-              runSpacing: 12,
               children: [
                 for (final color in AlbumPalette.colors)
                   _ColorDot(
@@ -141,25 +139,32 @@ class _ColorDot extends StatelessWidget {
       button: true,
       selected: selected,
       label: '${color.name} folder',
-      child: InkWell(
+      // The dot is drawn at 40 but takes taps across the 48-point minimum,
+      // which also spaces the dots out.
+      child: InkResponse(
         onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: FolderColors.of(context, color.value),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: selected
-                  ? Theme.of(context).colorScheme.onSurface
-                  : Colors.transparent,
-              width: 2.5,
+        radius: 24,
+        child: SizedBox.square(
+          dimension: 48,
+          child: Center(
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: FolderColors.of(context, color.value),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected
+                      ? Theme.of(context).colorScheme.onSurface
+                      : Colors.transparent,
+                  width: 2.5,
+                ),
+              ),
+              child: selected
+                  ? const Icon(Icons.check, size: 20, color: FolderColors.ink)
+                  : null,
             ),
           ),
-          child: selected
-              ? const Icon(Icons.check, size: 20, color: FolderColors.ink)
-              : null,
         ),
       ),
     );

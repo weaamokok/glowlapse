@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/core_deps.dart';
+import '../../core/feedback/haptic.dart';
 import '../../core/format/dates.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/album_tag.dart';
 import '../../core/widgets/option_button.dart';
+import '../../core/widgets/pressable.dart';
 import '../../core/widgets/state_message.dart';
 import '../../data/data_deps.dart';
 import '../../domain/domain.dart';
@@ -43,6 +45,10 @@ class CameraPage extends ConsumerWidget {
           context.pop();
         case Framing(lastShotFailed: true):
           _say(context, "Couldn't take that photo. Please try again.");
+        case Capturing():
+          Haptic.capture.play();
+        case CountingDown():
+          Haptic.tick.play();
         default:
       }
     });
@@ -291,7 +297,7 @@ class _Shutter extends StatelessWidget {
       enabled: onPressed != null,
       label: countingDown ? 'Cancel timer' : 'Take photo',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
         onTap: onPressed,
         child: Container(
           width: 76,

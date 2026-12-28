@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/album_tag.dart';
 import '../../core/widgets/async_body.dart';
 import '../../core/widgets/option_button.dart';
+import '../../core/widgets/pressable.dart';
 import '../../core/widgets/state_message.dart';
 import '../../data/data_deps.dart';
 import '../../domain/domain.dart';
@@ -281,7 +282,7 @@ class _PlayButton extends StatelessWidget {
       button: true,
       label: playing ? 'Pause' : 'Play',
       excludeSemantics: true,
-      child: GestureDetector(
+      child: Pressable(
         onTap: onPressed,
         child: Container(
           width: 72,

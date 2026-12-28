@@ -22,24 +22,37 @@ class StateMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 96, color: theme.colorScheme.primary),
-            const SizedBox(height: 20),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
+    // Centered in the space above the nav bar, which pages draw under, and
+    // scrolls clear of it at large text sizes.
+    final bar = MediaQuery.paddingOf(context).bottom;
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: EdgeInsets.only(bottom: bar),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: (constraints.maxHeight - bar).clamp(0, double.infinity),
+          ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 96, color: theme.colorScheme.primary),
+                  const SizedBox(height: 20),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                  if (action case final action?) ...[
+                    const SizedBox(height: 24),
+                    action,
+                  ],
+                ],
+              ),
             ),
-            if (action case final action?) ...[
-              const SizedBox(height: 24),
-              action,
-            ],
-          ],
+          ),
         ),
       ),
     );

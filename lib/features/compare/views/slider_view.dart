@@ -18,7 +18,9 @@ class SliderView extends StatefulWidget {
 class _SliderViewState extends State<SliderView> {
   static const _step = .1;
 
-  /// How much of the width shows the before photo.
+  /// How much of the width shows the before photo, measured from the start
+  /// edge: the left, or the right in a right-to-left language, where time
+  /// reads that way too.
   double _split = .5;
 
   void _moveTo(double split) => setState(() => _split = split.clamp(0, 1));
@@ -34,6 +36,9 @@ class _SliderViewState extends State<SliderView> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
+            final rtl = Directionality.of(context) == TextDirection.rtl;
+            double splitAt(double dx) => rtl ? 1 - dx / width : dx / width;
+            final lineX = (rtl ? 1 - _split : _split) * width;
             return Semantics(
               slider: true,
               label: 'Before and after',
@@ -44,34 +49,35 @@ class _SliderViewState extends State<SliderView> {
               onDecrease: () => _moveTo(_split - _step),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTapDown: (details) => _moveTo(details.localPosition.dx / width),
+                onTapDown: (details) =>
+                    _moveTo(splitAt(details.localPosition.dx)),
                 onHorizontalDragUpdate: (details) =>
-                    _moveTo(details.localPosition.dx / width),
+                    _moveTo(splitAt(details.localPosition.dx)),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     ComparePhoto(
                       photo: pair.after,
                       side: CompareSide.after,
-                      labelAlignment: Alignment.topRight,
+                      labelAlignment: AlignmentDirectional.topEnd,
                     ),
                     ClipRect(
-                      clipper: _LeftPart(_split),
+                      clipper: _StartPart(_split, rtl: rtl),
                       child: ComparePhoto(
                         photo: pair.before,
                         side: CompareSide.before,
-                        labelAlignment: Alignment.topLeft,
+                        labelAlignment: AlignmentDirectional.topStart,
                       ),
                     ),
                     Positioned(
-                      left: _split * width - 1,
+                      left: lineX - 1,
                       top: 0,
                       bottom: 0,
                       width: 2,
                       child: const ColoredBox(color: Colors.white),
                     ),
                     Positioned(
-                      left: _split * width - 20,
+                      left: lineX - 20,
                       top: 0,
                       bottom: 0,
                       width: 40,
@@ -88,17 +94,21 @@ class _SliderViewState extends State<SliderView> {
   }
 }
 
-class _LeftPart extends CustomClipper<Rect> {
-  const _LeftPart(this.fraction);
+class _StartPart extends CustomClipper<Rect> {
+  const _StartPart(this.fraction, {required this.rtl});
 
   final double fraction;
+  final bool rtl;
 
   @override
-  Rect getClip(Size size) =>
-      Rect.fromLTWH(0, 0, size.width * fraction, size.height);
+  Rect getClip(Size size) {
+    final width = size.width * fraction;
+    return Rect.fromLTWH(rtl ? size.width - width : 0, 0, width, size.height);
+  }
 
   @override
-  bool shouldReclip(_LeftPart oldClipper) => oldClipper.fraction != fraction;
+  bool shouldReclip(_StartPart oldClipper) =>
+      oldClipper.fraction != fraction || oldClipper.rtl != rtl;
 }
 
 class _Handle extends StatelessWidget {

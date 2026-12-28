@@ -2,9 +2,11 @@ import 'package:enefty_icons/enefty_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/feedback/haptic.dart';
 import '../../core/format/dates.dart';
 import '../../core/widgets/async_body.dart';
 import '../../core/widgets/photo_image.dart';
+import '../../core/widgets/pressable.dart';
 import '../../core/widgets/state_message.dart';
 import '../../data/data_deps.dart';
 import '../../domain/domain.dart';
@@ -200,8 +202,11 @@ class _TimelineThumb extends ConsumerWidget {
         if (side != null) side.label.toLowerCase(),
       ].join(', '),
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
+      child: Pressable(
+        onTap: () {
+          Haptic.pick.play();
+          onTap();
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: 66,
@@ -234,7 +239,7 @@ class _TimelineThumb extends ConsumerWidget {
                       child: Text(
                         side?.label ?? formatShortDay(photo.takenAt),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 11),
+                        style: const TextStyle(color: Colors.white, fontSize: 12),
                       ),
                     ),
                   ),

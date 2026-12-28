@@ -137,6 +137,11 @@ class _TabItem extends StatelessWidget {
               tab.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              // The bar has a fixed height, so labels grow with the
+              // system text size only so far, as iOS tab bars do. The
+              // screen reader still gets the full label.
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.3),
               style: TextStyle(
                 color: color,
                 fontSize: 12,
