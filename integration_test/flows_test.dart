@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frame_video/frame_video.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:glowlapse/app/app.dart';
@@ -19,6 +22,8 @@ import 'package:glowlapse/features/capture/photo_source.dart';
 import 'package:glowlapse/features/compare/views/slider_view.dart';
 import 'package:glowlapse/features/timelapse/export/video_sharer.dart';
 import 'package:glowlapse/features/timelapse/timelapse_deps.dart';
+
+import '../test/support/fake_pro_store.dart';
 
 /// Stands in for the camera: each pick returns a freshly drawn image in a
 /// temporary file, like the real picker does.
@@ -47,9 +52,10 @@ class GeneratedPhotoSource extends PhotoSource {
       80.0 + n * 40,
       Paint()..color = const Color(0xff282828).withValues(alpha: .6),
     );
-    final image = await recorder
-        .endRecording()
-        .toImage(size.width.toInt(), size.height.toInt());
+    final image = await recorder.endRecording().toImage(
+      size.width.toInt(),
+      size.height.toInt(),
+    );
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     final file = File('${dir.path}/picker_$n.png');
     await file.writeAsBytes(png!.buffer.asUint8List());
@@ -103,8 +109,8 @@ void main() {
     // Screenshots are for reviewing the UI and are taken on iOS only: on the
     // Android emulator, converting the surface for capture crashes the
     // window. The assertions run on both.
-    Future<void> shot(String name) async {
-      await tester.pumpAndSettle();
+    Future<void> shot(String name, {bool settle = true}) async {
+      if (settle) await tester.pumpAndSettle();
       if (Platform.isIOS) await binding.takeScreenshot(name);
     }
 
@@ -139,18 +145,25 @@ void main() {
     }
 
     final sharer = RecordingSharer();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        TimelapseDeps.sharer.overrideWithValue(sharer),
-        CoreDeps.database.overrideWithValue(db),
-        CoreDeps.photosDirectory.overrideWithValue(photosDir),
-        // Off in 1.0, but kept working for when notifications ship.
-        CoreDeps.features.overrideWithValue(const Features(reminders: true)),
-        CaptureDeps.photoSource.overrideWithValue(source),
-        CameraDeps.session.overrideWith((ref) => GeneratedCamera(source)),
-      ],
-      child: const GlowlapseApp(),
-    ));
+
+    final proStore = FakeProStore();
+    final writer = HeldWriter(FrameVideoWriter());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          TimelapseDeps.sharer.overrideWithValue(sharer),
+          TimelapseDeps.videoWriter.overrideWithValue(writer),
+          CoreDeps.database.overrideWithValue(db),
+          CoreDeps.photosDirectory.overrideWithValue(photosDir),
+          // Off in 1.0, but kept working for when notifications ship.
+          CoreDeps.features.overrideWithValue(const Features(reminders: true)),
+          ...fakePro(store: proStore),
+          CaptureDeps.photoSource.overrideWithValue(source),
+          CameraDeps.session.overrideWith((ref) => GeneratedCamera(source)),
+        ],
+        child: const GlowlapseApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     await shot('01_empty');
 
@@ -246,7 +259,11 @@ void main() {
     expect(find.text('Same day'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('2 of 2'), findsOneWidget, reason: 'still paused where it was');
+    expect(
+      find.text('2 of 2'),
+      findsOneWidget,
+      reason: 'still paused where it was',
+    );
     await shot('09b_timelapse_paused');
 
     // Save it as a video with the phone's own encoder, then share it.
@@ -254,6 +271,37 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Making your video'), findsOneWidget);
     await shot('09c_making_video');
+
+    // A free video carries the mark; unlocking Pro from the sheet makes
+    // it again without. The writer holds the finished file back until
+    // then, as a long timeline would.
+    expect(
+      find.text('Free videos carry a small Glowlapse mark.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Remove it'));
+    for (
+      var i = 0;
+      i < 30 && find.text('Glowlapse Pro').evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Glowlapse Pro'), findsOneWidget);
+    expect(find.text(r'Unlock Pro · $6.99'), findsOneWidget);
+    // The progress bar under the paywall keeps moving, so nothing settles.
+    await shot('09d_pro', settle: false);
+    await tester.tap(find.text(r'Unlock Pro · $6.99'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Glowlapse Pro'), findsNothing);
+    expect(find.text('Making your video'), findsOneWidget);
+    expect(
+      find.text('Free videos carry a small Glowlapse mark.'),
+      findsNothing,
+    );
+    expect(proStore.finished, 1, reason: 'the purchase is acknowledged');
+    writer.release();
     for (var i = 0; i < 600 && sharer.shared == null; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -305,4 +353,43 @@ void main() {
     await db.close();
     await temp.delete(recursive: true);
   });
+}
+
+/// The real writer, with [finish] held until [release], so the test can
+/// act while a video is still being made.
+class HeldWriter implements FrameVideoWriter {
+  HeldWriter(this._inner);
+
+  final FrameVideoWriter _inner;
+  final _released = Completer<void>();
+
+  void release() => _released.complete();
+
+  @override
+  Future<void> start({
+    required String path,
+    required int width,
+    required int height,
+    required int fps,
+    int bitRate = 8000000,
+  }) => _inner.start(
+    path: path,
+    width: width,
+    height: height,
+    fps: fps,
+    bitRate: bitRate,
+  );
+
+  @override
+  Future<void> addFrame(Uint8List rgba, {int repeat = 1}) =>
+      _inner.addFrame(rgba, repeat: repeat);
+
+  @override
+  Future<void> finish() async {
+    await _released.future;
+    await _inner.finish();
+  }
+
+  @override
+  Future<void> cancel() => _inner.cancel();
 }

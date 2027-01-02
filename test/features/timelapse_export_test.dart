@@ -1,15 +1,21 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frame_video/frame_video.dart';
 import 'package:glowlapse/domain/domain.dart';
+import 'package:glowlapse/features/timelapse/export/export_controller.dart';
 import 'package:glowlapse/features/timelapse/export/frame_renderer.dart';
 import 'package:glowlapse/features/timelapse/export/timelapse_exporter.dart';
 import 'package:glowlapse/features/timelapse/export/video_script.dart';
 import 'package:glowlapse/features/timelapse/playback_options.dart';
+import 'package:glowlapse/features/timelapse/timelapse_deps.dart';
+
+import '../support/fake_pro_store.dart';
 
 class RecordingWriter implements FrameVideoWriter {
   String? path;
@@ -179,4 +185,90 @@ void main() {
       });
     });
   });
+
+  testWidgets('free videos carry the mark in the corner away from the stamp',
+      (tester) async {
+    await tester.runAsync(() async {
+      const renderer = FrameRenderer(size: Size(300, 400));
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder).drawColor(Colors.teal, BlendMode.src);
+      final photo = await recorder.endRecording().toImage(30, 40);
+
+      Future<Uint8List> frame({required bool marked}) => renderer.render(
+            photo,
+            stamp: 'Week 2',
+            date: DateTime(2026, 11, 8),
+            marked: marked,
+          );
+      final plain = await frame(marked: false);
+      final marked = await frame(marked: true);
+
+      // RGBA rows of the frame's left and right halves, bottom quarter.
+      bool differs(int fromX, int toX) {
+        for (var y = 300; y < 400; y++) {
+          for (var x = fromX; x < toX; x++) {
+            final i = (y * 300 + x) * 4;
+            if (plain[i] != marked[i] || plain[i + 1] != marked[i + 1]) return true;
+          }
+        }
+        return false;
+      }
+
+      expect(differs(150, 300), isTrue, reason: 'the mark is bottom right');
+      expect(differs(0, 150), isFalse, reason: 'the stamp side is untouched');
+    });
+  });
+
+  test('a video that finishes after it was stopped is not handed over',
+      () async {
+    final exporter = _HeldExporter();
+    final container = ProviderContainer(overrides: [
+      ...fakePro(),
+      TimelapseDeps.exporter.overrideWithValue(exporter),
+    ]);
+    addTearDown(container.dispose);
+    final scope = PhotoScope.album(1);
+    final phases = <ExportPhase>[];
+    container.listen(TimelapseDeps.export(scope), (_, phase) => phases.add(phase),
+        fireImmediately: true);
+    final export = container.read(TimelapseDeps.export(scope).notifier);
+
+    final making = export.start(
+      [ProgressPhoto(id: 1, fileName: '1.jpg', takenAt: DateTime(2026, 11, 1))],
+      name: 'Skin',
+      speed: PlaybackSpeed.normal,
+      transition: FrameTransition.cut,
+    );
+    await pumpEventQueue();
+    export.cancel();
+    exporter.done.complete(File('held.mp4'));
+    await making;
+
+    expect(phases.whereType<ExportReady>(), isEmpty);
+    expect(phases.last, isA<ExportIdle>());
+  });
+}
+
+/// Writes every frame at once, then holds the file back until [done].
+class _HeldExporter extends TimelapseExporter {
+  _HeldExporter()
+      : super(
+          writer: RecordingWriter(),
+          directory: Directory.systemTemp,
+          fileFor: (photo) => File(photo.fileName),
+        );
+
+  final done = Completer<File>();
+
+  @override
+  Future<File> export(
+    List<ProgressPhoto> timeline, {
+    required String name,
+    required PlaybackSpeed speed,
+    required FrameTransition transition,
+    bool marked = false,
+    void Function(double progress)? onProgress,
+    bool Function()? isCancelled,
+  }) =>
+      done.future;
 }

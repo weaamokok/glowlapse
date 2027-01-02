@@ -38,6 +38,7 @@ class TimelapseExporter {
     required String name,
     required PlaybackSpeed speed,
     required FrameTransition transition,
+    bool marked = false,
     void Function(double progress)? onProgress,
     bool Function()? isCancelled,
   }) async {
@@ -74,6 +75,7 @@ class TimelapseExporter {
         opacity: opacity,
         stamp: stamp.label(timeline[index].takenAt),
         date: timeline[index].takenAt,
+        marked: marked,
       );
       await writer.addFrame(rgba, repeat: repeat);
     }

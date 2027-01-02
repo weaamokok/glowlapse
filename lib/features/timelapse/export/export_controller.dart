@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/domain.dart';
+import '../../pro/pro_deps.dart';
 import '../playback_options.dart';
 import '../timelapse_deps.dart';
 import 'timelapse_exporter.dart';
@@ -40,6 +41,7 @@ class ExportController extends Notifier<ExportPhase> {
   final PhotoScope scope;
 
   bool _cancelled = false;
+  Future<void>? _running;
 
   @override
   ExportPhase build() {
@@ -47,26 +49,51 @@ class ExportController extends Notifier<ExportPhase> {
     return const ExportIdle();
   }
 
+  /// Makes the video; one already being made is stopped first, as when
+  /// Pro is unlocked halfway and the video is made again without the mark.
   Future<void> start(
     List<ProgressPhoto> timeline, {
     required String name,
     required PlaybackSpeed speed,
     required FrameTransition transition,
   }) async {
-    if (state is Exporting) return;
+    if (_running case final running?) {
+      _cancelled = true;
+      await running;
+    }
+    final job = _make(timeline, name: name, speed: speed, transition: transition);
+    _running = job;
+    await job;
+    if (identical(_running, job)) _running = null;
+  }
+
+  Future<void> _make(
+    List<ProgressPhoto> timeline, {
+    required String name,
+    required PlaybackSpeed speed,
+    required FrameTransition transition,
+  }) async {
     _cancelled = false;
     state = const Exporting(0);
     try {
+      await ref.read(ProDeps.pro.notifier).ready;
       final video = await ref.read(TimelapseDeps.exporter).export(
             timeline,
             name: name,
             speed: speed,
             transition: transition,
+            marked: ref.read(ProDeps.gate).marksVideos,
             isCancelled: () => _cancelled,
             onProgress: (progress) {
               if (!_cancelled) state = Exporting(progress);
             },
           );
+      // Stopped after the last frame: the file is whole but no longer
+      // wanted, and the sheet may have something over it by now.
+      if (_cancelled) {
+        if (ref.mounted) state = const ExportIdle();
+        return;
+      }
       if (ref.mounted) state = ExportReady(video);
     } on ExportCancelled {
       if (ref.mounted) state = const ExportIdle();

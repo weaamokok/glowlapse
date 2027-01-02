@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 
+import '../widgets/mark_painter.dart';
 import '../widgets/stamp_painter.dart';
 
 /// Draws video frames the way the player shows them: the photo filling a
@@ -55,6 +56,7 @@ class FrameRenderer {
     double opacity = 1,
     required String stamp,
     required DateTime date,
+    bool marked = false,
   }) async {
     final recorder = ui.PictureRecorder();
     final frame = Offset.zero & size;
@@ -63,6 +65,7 @@ class FrameRenderer {
     if (fadingOut != null) _cover(canvas, fadingOut, 1);
     _cover(canvas, photo, fadingOut == null ? 1 : opacity);
     StampPainter.paint(canvas, size, label: stamp, date: date);
+    if (marked) MarkPainter.paint(canvas, size);
 
     final picture = recorder.endRecording();
     final image = await picture.toImage(width, height);

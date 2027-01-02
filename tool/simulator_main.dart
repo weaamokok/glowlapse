@@ -15,6 +15,9 @@ import 'package:glowlapse/features/camera/camera_deps.dart';
 import 'package:glowlapse/features/camera/camera_options.dart';
 import 'package:glowlapse/features/camera/camera_session.dart';
 import 'package:glowlapse/features/camera/shot_controller.dart';
+import 'package:glowlapse/features/pro/pro_deps.dart';
+
+import '../test/support/fake_pro_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +33,9 @@ Future<void> main() async {
           Directory(p.join(documents.path, 'photos')),
         ),
         CameraDeps.session.overrideWith((ref) => PretendCamera(shots)),
+        // Buying succeeds at once here and is remembered like the real
+        // one; the real store is tried from Xcode (docs/RELEASE.md).
+        ProDeps.store.overrideWithValue(FakeProStore()),
       ],
       observers: const [_ShotLog()],
       child: const GlowlapseApp(),

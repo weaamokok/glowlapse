@@ -23,6 +23,8 @@ import 'package:glowlapse/features/camera/camera_options.dart';
 import 'package:glowlapse/features/camera/camera_session.dart';
 import 'package:glowlapse/features/compare/views/slider_view.dart';
 
+import '../test/support/fake_pro_store.dart';
+
 /// What a seeded album shows, drawn at a point of its progress (0 to 1).
 enum Subject { plant, sourdough, hair }
 
@@ -202,6 +204,8 @@ void main() {
       CoreDeps.photosDirectory.overrideWithValue(Directory('${temp.path}/photos')),
       CoreDeps.clock.overrideWithValue(() => now),
       CameraDeps.session.overrideWith((ref) => SeededCamera()),
+      // Store screenshots show the app without upsells.
+      ...fakePro(cache: MemoryAccessCache(unlocked: true)),
     ]);
     final albums = container.read(DataDeps.albumRepository);
     final photos = container.read(DataDeps.photoRepository);

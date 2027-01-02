@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/feedback/haptic.dart';
 import '../../../domain/domain.dart';
+import '../../pro/pro_deps.dart';
+import '../../pro/pro_offer.dart';
+import '../../pro/widgets/pro_sheet.dart';
 import '../export/export_controller.dart';
 import '../playback_options.dart';
 import '../timelapse_deps.dart';
@@ -68,6 +71,15 @@ class _ExportSheetState extends ConsumerState<_ExportSheet> {
         transition: widget.transition,
       );
 
+  /// The paywall goes over this sheet, so the video waits for it: a video
+  /// finishing underneath would close the wrong sheet. Afterwards it is
+  /// made again, without the mark if Pro was unlocked.
+  Future<void> _removeMark() async {
+    ref.read(TimelapseDeps.export(widget.scope).notifier).cancel();
+    await showProSheet(context, reason: ProFeature.cleanVideo);
+    if (mounted) _start();
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = TimelapseDeps.export(widget.scope);
@@ -126,6 +138,23 @@ class _ExportSheetState extends ConsumerState<_ExportSheet> {
                   semanticsLabel: 'Making your video',
                 ),
                 const SizedBox(height: 16),
+                if (ref.watch(ProDeps.gate).marksVideos) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Free videos carry a small Glowlapse mark.',
+                          style: text.bodySmall,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _removeMark,
+                        child: const Text('Remove it'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                ],
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(

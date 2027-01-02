@@ -58,4 +58,63 @@ void main() {
 
     await unmount(tester);
   });
+
+  group('album limit', () {
+    Future<TestEnv> withTwoAlbums(WidgetTester tester, {bool pro = false}) async {
+      final env = (await tester.runAsync(TestEnv.create))!;
+      env.proCache.unlocked = pro;
+      final container = ProviderContainer(overrides: env.overrides);
+      addTearDown(container.dispose);
+      await tester.runAsync(() async {
+        final albums = container.read(DataDeps.albumRepository);
+        await albums.create(name: 'Skin', color: 0xffBFD8AF);
+        await albums.create(name: 'Gym', color: 0xffBFD8AF);
+      });
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const GlowlapseApp(),
+        ),
+      );
+      await settleData(tester);
+      return env;
+    }
+
+    Future<void> tapNewAlbum(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('New album'));
+      await settleData(tester);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a third album asks for Pro on the free version',
+        (tester) async {
+      await withTwoAlbums(tester);
+      await tapNewAlbum(tester);
+
+      expect(find.text('Glowlapse Pro'), findsOneWidget);
+      expect(find.text('New progress album'), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('unlocking Pro there goes straight on to the new album',
+        (tester) async {
+      await withTwoAlbums(tester);
+      await tapNewAlbum(tester);
+      await tester.tap(find.textContaining('Unlock Pro'));
+      await settleData(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text('New progress album'), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('Pro makes a third album without asking', (tester) async {
+      await withTwoAlbums(tester, pro: true);
+      await tapNewAlbum(tester);
+
+      expect(find.text('Glowlapse Pro'), findsNothing);
+      expect(find.text('New progress album'), findsOneWidget);
+      await unmount(tester);
+    });
+  });
 }

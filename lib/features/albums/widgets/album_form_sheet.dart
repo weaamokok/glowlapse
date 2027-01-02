@@ -4,18 +4,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/core_deps.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/zone_button.dart';
+import '../../../data/data_deps.dart';
 import '../../../domain/domain.dart';
+import '../../pro/pro_offer.dart';
+import '../../pro/widgets/pro_sheet.dart';
 import '../album_form_controller.dart';
 import '../albums_deps.dart';
 
 /// Opens the album form; resolves to the saved album, or null if dismissed.
-Future<Album?> showAlbumForm(BuildContext context, {Album? initial}) {
+/// Edits [initial], or makes a new album when there is room for one:
+/// free keeps a few, Pro has no limit.
+Future<Album?> showAlbumForm(BuildContext context, {Album? initial}) async {
+  if (initial == null && !await _roomForAnother(context)) return null;
+  if (!context.mounted) return null;
   return showModalBottomSheet<Album>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => AlbumFormSheet(initial: initial),
+  );
+}
+
+Future<bool> _roomForAnother(BuildContext context) async {
+  final albums = await ProviderScope.containerOf(context, listen: false)
+      .read(DataDeps.albumSummaries.future);
+  if (!context.mounted) return false;
+  return ensurePro(
+    context,
+    ProFeature.albums,
+    allowed: (gate) => gate.canAddAlbum(albums.length),
   );
 }
 

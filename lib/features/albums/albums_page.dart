@@ -11,6 +11,8 @@ import '../../core/widgets/state_message.dart';
 import '../../core/widgets/zone_button.dart';
 import '../../data/data_deps.dart';
 import '../../domain/domain.dart';
+import '../pro/pro_deps.dart';
+import '../pro/widgets/pro_sheet.dart';
 import 'albums_deps.dart';
 import 'widgets/album_card.dart';
 import 'widgets/album_form_sheet.dart';
@@ -41,6 +43,14 @@ class AlbumsPage extends ConsumerWidget {
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
+                if (!ref.watch(ProDeps.gate).isPro) ...[
+                  TextButton.icon(
+                    icon: const Icon(EneftyIcons.crown_outline, size: 18),
+                    label: const Text('Pro'),
+                    onPressed: () => showProSheet(context),
+                  ),
+                  const SizedBox(width: 4),
+                ],
                 CircularIcon(
                   icon: EneftyIcons.add_outline,
                   tooltip: 'New album',

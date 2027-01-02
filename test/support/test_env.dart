@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glowlapse/core/core_deps.dart';
 import 'package:glowlapse/core/database/app_database.dart';
 
+import 'fake_pro_store.dart';
+
 /// A fixed "now" so tests never depend on the wall clock.
 final testNow = DateTime(2026, 12, 1, 9);
 
@@ -20,6 +22,8 @@ class TestEnv {
   final Directory photosDir;
   final Directory tempDir;
   DateTime now = testNow;
+  final proStore = FakeProStore();
+  final proCache = MemoryAccessCache();
 
   static Future<TestEnv> create() async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -41,6 +45,7 @@ class TestEnv {
         CoreDeps.photosDirectory.overrideWithValue(photosDir),
         CoreDeps.photoShrinker.overrideWithValue(null),
         CoreDeps.clock.overrideWithValue(() => now),
+        ...fakePro(store: proStore, cache: proCache),
       ];
 
   ProviderContainer container({List<Override> extra = const []}) {
